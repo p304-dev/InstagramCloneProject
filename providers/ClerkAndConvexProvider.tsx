@@ -13,7 +13,7 @@ const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!
 
 if (!publishableKey) {
   throw new Error
-  ("EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is not set");
+  ("Missing Publishable Key EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is not set");
 }
 
 export default function ClerkAndConvexProvider({ children }: { children: React.ReactNode }) {
