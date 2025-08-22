@@ -4,10 +4,12 @@ import { Id } from '@/convex/_generated/dataModel'
 import { styles } from '@/styles/feed.styles'
 import { Ionicons } from '@expo/vector-icons'
 import { useMutation } from 'convex/react'
+import { formatDistanceToNow } from 'date-fns'
 import { Image } from 'expo-image'
 import { Link } from 'expo-router'
 import React, { useState } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
+import CommentsModal from './commentsModal'
 
 type PostProps = {
   post: {
@@ -31,6 +33,8 @@ type PostProps = {
 export default function Post({post}: PostProps) {
   const [isLiked, setIsLiked] = useState(post.isLiked);
   const [likesCount, setLikesCount] = useState(post.likes); 
+  const [commentsCount, setCommentsCount] = useState(post.comments); 
+  const [showComments, setShowComments] = useState(false);
 
   const toggleLike = useMutation(api.posts.toggleLike)
 
@@ -94,7 +98,7 @@ export default function Post({post}: PostProps) {
               color={isLiked ? COLORS.primary : COLORS.white}
             />
           </TouchableOpacity>
-          <TouchableOpacity >
+          <TouchableOpacity onPress={() => setShowComments(true)}>
             <Ionicons name="chatbubble-outline" size={22} color={COLORS.white} />
           </TouchableOpacity>
         </View>
@@ -116,12 +120,23 @@ export default function Post({post}: PostProps) {
             <Text style={styles.captionText}>{post.caption}</Text>
           </View>
         )}
-          <TouchableOpacity>
-            <Text style={styles.commentsText}>View all 2 comments</Text>
-          </TouchableOpacity>
 
-        <Text style={styles.timeAgo}>2 hours ago</Text>
+           {post.comments > 0 && (
+          <TouchableOpacity onPress={() => setShowComments(true)}>
+            <Text style={styles.commentsText}>View all {commentsCount} comments</Text>
+          </TouchableOpacity>
+           )}
+
+        <Text style={styles.timeAgo}>  {formatDistanceToNow(post._creationTime, { addSuffix: true })}</Text>
       </View>
+
+      <CommentsModal
+        postId={post._id}
+        visible={showComments}
+        onClose={() => setShowComments(false)}
+        onCommentAdded={() => setCommentsCount((prev) => prev + 1)}
+      />
+
     </View>
   );
 }
