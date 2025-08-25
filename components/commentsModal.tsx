@@ -6,10 +6,12 @@ import { useMutation, useQuery } from 'convex/react';
 import React, { useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Modal, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Comment from "./comment";
-import { Loader } from './loader';
+import { Loader } from './Loader';
+
+import type { Id } from "@/convex/_generated/dataModel";
 
 type CommentsModal = {
-    postId: string;
+    postId: Id<"posts">;
     visible: boolean;
     onClose: () => void;
     onCommentAdded: () => void;
@@ -55,7 +57,9 @@ export default function CommentsModal({ onClose, onCommentAdded, postId, visible
           <FlatList
             data={comments}
             keyExtractor={(item) => item._id}
-            renderItem={({ item }) => <Comment comment={item} />}
+            renderItem={({ item }) => (
+              <Comment comment={{ ...item, user: { ...item.user, image: item.user.image ?? "" } }} />
+            )}
             contentContainerStyle={styles.commentsList}
           />
         )}

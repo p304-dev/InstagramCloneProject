@@ -48,7 +48,8 @@ export default defineSchema({
         commentId: v.optional(v.id('comments')),
         type: v.union(v.literal('like'), v.literal('comment'), v.literal('follow')),
         
-    }).index('by_receiverId', ['receiverId']),
+    }).index('by_receiverId', ['receiverId'])
+    .index("by_post", ['postId']),
 
     bookmarks: defineTable({
         userId: v.id('users'),

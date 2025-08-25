@@ -1,14 +1,13 @@
-import { Loader } from "@/components/loader";
+import { Loader } from "@/components/Loader";
 import Post from "@/components/Post";
-import Story from "@/components/Story";
-import { STORIES } from "@/constants/mock-data";
+import StoriesSection from "@/components/Stories";
 import { COLORS } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
 import { useAuth } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "convex/react";
 import React from "react";
-import { FlatList, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { styles } from "../../styles/feed.styles";
 
 export default function Index() { 
@@ -32,7 +31,16 @@ export default function Index() {
 
       <FlatList
         data={posts}
-        renderItem={({ item }) => <Post post={item} />}
+        renderItem={({ item }) => (
+          <Post post={{ 
+            ...item, 
+            isBookmarked: !!item.isBookmarked,
+            author: { 
+              ...item.author, 
+              image: item.author.image ?? "" // fallback to empty string if undefined
+            }
+          }} />
+        )}
         keyExtractor={(item) => item._id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 60 }}
@@ -43,15 +51,7 @@ export default function Index() {
   );
 }
 
-const StoriesSection = () => {
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.storiesContainer}>
-      {STORIES.map((story) => (
-        <Story key={story.id} story={story} />
-      ))}
-    </ScrollView>
-  );
-};
+
 
 const NoPostsFound = () => (
   <View
